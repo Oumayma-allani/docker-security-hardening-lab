@@ -1,0 +1,44 @@
+name: docker-hardening-lab
+
+services:
+  frontend:
+    image: nginxinc/nginx-unprivileged:alpine
+    ports:
+      - "127.0.0.1:8095:8080"
+    networks:
+      - lab-net
+
+  backend:
+    image: python:3.12-alpine
+    user: "65534:65534"
+    command: python -m http.server 8000
+    working_dir: /app
+    volumes:
+      - app-data:/app
+    networks:
+      - lab-net
+
+  database:
+    image: redis:7-alpine
+    volumes:
+      - db-data:/data
+    networks:
+      - lab-net
+
+  worker:
+    image: alpine:3.21
+    user: "65534:65534"
+    command: sleep infinity
+    volumes:
+      - worker-data:/opt/data
+    networks:
+      - lab-net
+
+networks:
+  lab-net:
+    driver: bridge
+
+volumes:
+  app-data:
+  db-data:
+  worker-data:
