@@ -1,0 +1,59 @@
+name: docker-hardening-lab
+services:
+  backend:
+    command:
+      - python
+      - -m
+      - http.server
+      - "8000"
+    image: python:3.12-alpine
+    networks:
+      lab-net: null
+    volumes:
+      - type: volume
+        source: app-data
+        target: /app
+        volume: {}
+    working_dir: /app
+  database:
+    image: redis:7-alpine
+    networks:
+      lab-net: null
+    volumes:
+      - type: volume
+        source: db-data
+        target: /data
+        volume: {}
+  frontend:
+    image: nginx:alpine
+    networks:
+      lab-net: null
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 80
+        published: "8095"
+        protocol: tcp
+  worker:
+    command:
+      - sleep
+      - infinity
+    image: alpine:3.21
+    networks:
+      lab-net: null
+    volumes:
+      - type: volume
+        source: worker-data
+        target: /opt/data
+        volume: {}
+networks:
+  lab-net:
+    name: docker-hardening-lab_lab-net
+    driver: bridge
+volumes:
+  app-data:
+    name: docker-hardening-lab_app-data
+  db-data:
+    name: docker-hardening-lab_db-data
+  worker-data:
+    name: docker-hardening-lab_worker-data

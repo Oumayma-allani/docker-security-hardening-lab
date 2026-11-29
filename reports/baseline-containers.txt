@@ -1,0 +1,5 @@
+NAME                              IMAGE                COMMAND                  SERVICE    CREATED          STATUS          PORTS
+docker-hardening-lab-backend-1    python:3.12-alpine   "python -m http.serv…"   backend    21 minutes ago   Up 21 minutes   
+docker-hardening-lab-database-1   redis:7-alpine       "docker-entrypoint.s…"   database   21 minutes ago   Up 21 minutes   6379/tcp
+docker-hardening-lab-frontend-1   nginx:alpine         "/docker-entrypoint.…"   frontend   21 minutes ago   Up 21 minutes   127.0.0.1:8095->80/tcp
+docker-hardening-lab-worker-1     alpine:3.21          "sleep infinity"         worker     21 minutes ago   Up 21 minutes   

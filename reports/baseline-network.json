@@ -1,0 +1,78 @@
+[
+    {
+        "Name": "docker-hardening-lab_lab-net",
+        "Id": "4ab6ed4d4e16cb38a6b87f8ec59ebae6868d3dd92445195a1af3191e33a92113",
+        "Created": "2026-11-29T13:59:59.56015654Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.22.0.0/16",
+                    "Gateway": "172.22.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "c137546ab0bed062ada7336a6e64908c43545f8fab616f92a23fcd3657ebaf03",
+            "com.docker.compose.network": "lab-net",
+            "com.docker.compose.project": "docker-hardening-lab",
+            "com.docker.compose.version": "5.7.0"
+        },
+        "Containers": {
+            "2698de9464d066cb210c6081856513e4c7f655eaba9ccf5964804c989d851785": {
+                "Name": "docker-hardening-lab-backend-1",
+                "EndpointID": "f5cee1737a91ab9a6a86d7cee3efcd776deeb68d1c65c9b992af4b80ead9a928",
+                "MacAddress": "e2:d9:6e:92:42:ec",
+                "IPv4Address": "172.22.0.5/16",
+                "IPv6Address": ""
+            },
+            "35bddff32088636fa242e163914be89442e2e3895b61de78d44b4da922910480": {
+                "Name": "docker-hardening-lab-worker-1",
+                "EndpointID": "9646c530f84d842a15b342fb21111f3a08acbfc71be2cc406915b1683949f4e3",
+                "MacAddress": "fe:01:64:9d:80:cf",
+                "IPv4Address": "172.22.0.2/16",
+                "IPv6Address": ""
+            },
+            "a5f25bbb0ea6be9ecefcf9b4b9e7c27625ca7b58edd7f54ecf3ee2055a2d1734": {
+                "Name": "docker-hardening-lab-database-1",
+                "EndpointID": "1b29fd33aaf1728fd81420d92c569b4184f97f1d94f0fb456bc4a853c5cabea5",
+                "MacAddress": "d6:54:09:b1:00:9c",
+                "IPv4Address": "172.22.0.3/16",
+                "IPv6Address": ""
+            },
+            "d987bf4a104bbccf30347987d15c2d9fa3629ff0e5b1f4ab47776b2566b69903": {
+                "Name": "docker-hardening-lab-frontend-1",
+                "EndpointID": "95a13c2ec7e1693ebc3d768d14da7e62b24ae7a81bd3106845a749933b0bf90a",
+                "MacAddress": "ee:4c:00:8b:94:bc",
+                "IPv4Address": "172.22.0.4/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.22.0.0/16": {
+                        "IPsInUse": 7,
+                        "DynamicIPsAvailable": 65529
+                    }
+                }
+            }
+        }
+    }
+]
