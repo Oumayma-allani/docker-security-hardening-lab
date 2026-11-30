@@ -3,6 +3,9 @@ name: docker-hardening-lab
 services:
   frontend:
     image: nginxinc/nginx-unprivileged:alpine
+    read_only: true
+    tmpfs: 
+      - /tmp
     ports:
       - "127.0.0.1:8095:8080"
     networks:
@@ -11,26 +14,29 @@ services:
   backend:
     image: python:3.12-alpine
     user: "65534:65534"
+    read_only: true
     command: python -m http.server 8000
     working_dir: /app
     volumes:
-      - app-data:/app
+      - app-data:/app:ro
     networks:
       - lab-net
 
   database:
     image: redis:7-alpine
+    read_only: true
     volumes:
-      - db-data:/data
+      - db-data:/data:rw
     networks:
       - lab-net
 
   worker:
     image: alpine:3.21
     user: "65534:65534"
+    read_only: true
     command: sleep infinity
     volumes:
-      - worker-data:/opt/data
+      - worker-data:/opt/data:ro
     networks:
       - lab-net
 
