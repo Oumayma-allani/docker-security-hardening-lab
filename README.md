@@ -91,8 +91,8 @@ The original configuration is preserved to support comparison with the hardened 
 |---|---|---|
 | F-001 | Container User Security | Completed |
 | F-002 | Filesystem and Volume Security | Security controls validated |
-| F-003 | Linux Capabilities and Seccomp | In Progress |
-| F-004 | Network Segmentation | Planned |
+| F-003 | Linux Capabilities and Seccomp | Completed |
+| F-004 | Network Segmentation | In Progress |
 | F-005 | CPU and Memory Resource Limits | Planned |
 | F-006 | Container Image Vulnerability Assessment | Planned |
 | F-007 | Automated Security Validation | Planned |
@@ -139,6 +139,30 @@ Implemented mitigations:
 Practical write tests confirmed that the new filesystem restrictions are effective.
 
 [View detailed security finding F-002](reports/F-002-filesystem-volume-security.md)
+
+### F-003 — Unnecessary Linux Capabilities
+
+The assessment identified unnecessary Linux capabilities
+in the bounding sets of all four containers.
+
+Implemented mitigations:
+
+- Removed all Linux capabilities using `cap_drop: ALL`.
+- Preserved existing Seccomp system call filtering.
+- Configured Redis to start directly as a non-root user.
+- Verified application functionality and Redis persistence.
+
+| Security Control | Before | After |
+|---|---|---|
+| Effective capabilities | 0 | 0 |
+| Bounding capabilities | 14 | 0 |
+| Seccomp filtering | Enabled | Enabled |
+| Redis startup user | Root | Redis |
+
+All four containers successfully passed their respective
+security and functionality tests.
+
+[View detailed security finding F-003](reports/F-003-capabilities-seccomp-security.md)
 
 ## Repository Structure
 

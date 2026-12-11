@@ -4,6 +4,8 @@ services:
   frontend:
     image: nginxinc/nginx-unprivileged:alpine
     read_only: true
+    cap_drop:
+      - ALL
     tmpfs: 
       - /tmp
     ports:
@@ -15,6 +17,8 @@ services:
     image: python:3.12-alpine
     user: "65534:65534"
     read_only: true
+    cap_drop:
+      - ALL
     command: python -m http.server 8000
     working_dir: /app
     volumes:
@@ -24,7 +28,10 @@ services:
 
   database:
     image: redis:7-alpine
+    user: "999:1000"
     read_only: true
+    cap_drop:
+      - ALL    
     volumes:
       - db-data:/data:rw
     networks:
@@ -34,6 +41,8 @@ services:
     image: alpine:3.21
     user: "65534:65534"
     read_only: true
+    cap_drop:
+      - ALL
     command: sleep infinity
     volumes:
       - worker-data:/opt/data:ro
