@@ -96,6 +96,14 @@ Unauthorized write attempts returned:
 Authorized writes to the Redis data volume and
 Nginx temporary storage remained successful.
 
+### Root Filesystem Protection
+
+![Read-only root filesystems](../screenshots/03-readonly-filesystems.png)
+
+### Practical Write Protection Tests
+
+![Filesystem write protection](../screenshots/04-filesystem-write-protection.png)
+
 ## Functionality Validation
 
 - Frontend: HTTP 200 OK.
@@ -109,7 +117,9 @@ Nginx temporary storage remained successful.
 - Nginx requires writable temporary storage.
 - Read-only root filesystems do not automatically
   protect separately mounted filesystems.
-- Redis recovery after restart was not tested.
+- Redis recovery after restart was not tested during
+  this assessment but was subsequently validated
+  in [F-003](F-003-capabilities-seccomp-security.md).
 - Additional security controls remain necessary.
 
 ## Lessons Learned

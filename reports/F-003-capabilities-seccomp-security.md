@@ -110,6 +110,10 @@ All four application processes returned:
     Seccomp: 2
     Seccomp_filters: 2
 
+### Runtime Capability and Seccomp Verification
+
+![Capabilities and Seccomp verification](../screenshots/05-capabilities-seccomp.png)
+
 ## Functionality Validation
 
 | Container | Validation | Result |
@@ -124,6 +128,10 @@ All four application processes returned:
 
 Temporary Redis test data was removed and the updated
 database state was saved.
+
+### Application Availability Evidence
+
+![Application functionality validation](../screenshots/06-functionality-validation.png)
 
 ## Residual Risks and Limitations
 

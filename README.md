@@ -10,44 +10,25 @@
 
 This project demonstrates a hands-on security assessment and hardening of a containerized environment using Docker and Docker Compose.
 
-The objective is to identify insecure configurations, evaluate their security impact, implement appropriate mitigations, and validate their effectiveness without compromising application functionality.
+The objective is to identify insecure configurations, assess their security impact, implement appropriate mitigations, and validate their effectiveness without compromising application functionality.
 
-The project follows a practical DevSecOps approach based on the Principle of Least Privilege, Defense in Depth, and reproducible infrastructure configurations.
+The project applies the Principle of Least Privilege, Defense in Depth, network segmentation, and reproducible infrastructure configurations.
 
 ## Project Objectives
 
 - Identify container security misconfigurations.
 - Assess runtime privileges and filesystem permissions.
-- Apply container hardening best practices.
-- Reduce unnecessary access and resource exposure.
-- Validate security controls through practical testing.
-- Document findings with before-and-after evidence.
-- Implement automated security validation.
+- Minimize Linux capabilities.
+- Verify Seccomp system call filtering.
+- Reduce unnecessary network exposure.
+- Implement container resource restrictions.
+- Assess container image vulnerabilities.
+- Automate security validation.
+- Document findings with practical evidence.
 
-## Lab Architecture
+## Lab Environment
 
-The environment consists of four containerized services deployed on a dedicated Docker bridge network.
-
-```mermaid
-flowchart TD
-    U["Security Engineer - WSL Ubuntu"]
-    U --> D["Docker Engine"]
-
-    subgraph Lab["Docker Security Lab"]
-        subgraph Network["Docker Bridge Network"]
-            F["Frontend - Nginx"]
-            B["Backend - Python HTTP Server"]
-            R["Database - Redis"]
-            W["Worker - Alpine Linux"]
-        end
-
-        B --> V1[("app-data")]
-        R --> V2[("db-data")]
-        W --> V3[("worker-data")]
-    end
-
-    D --> Lab
-```
+The lab consists of four containerized services deployed locally using Docker Compose.
 
 | Service | Technology | Purpose |
 |---|---|---|
@@ -56,31 +37,97 @@ flowchart TD
 | Database | Redis 7 | Persistent data storage |
 | Worker | Alpine Linux | Background process simulation |
 
-Only the frontend is exposed to the host through `127.0.0.1:8095`.
+![Lab environment](screenshots/01-lab-environment.png)
+
+## Architecture
+
+### Initial Architecture — Flat Network
+
+All four containers initially shared a single Docker bridge network, allowing unnecessary communication between services.
+
+```mermaid
+flowchart TB
+    H["Host - localhost:8095"]
+
+    subgraph NET["lab-net"]
+        F["Frontend - Nginx"]
+        B["Backend - Python"]
+        D["Database - Redis"]
+        W["Worker - Alpine"]
+    end
+
+    H --> F
+    F <--> B
+    F <--> D
+    F <--> W
+    B <--> D
+    B <--> W
+    D <--> W
+```
+
+### Hardened Architecture — Segmented Networks
+
+The shared network was replaced with three dedicated bridge networks to reduce unnecessary communication and lateral movement opportunities.
+
+```mermaid
+flowchart TB
+    H["Host - localhost:8095"]
+
+    subgraph FRONT["front-tier"]
+        F["Frontend - Nginx"]
+        B1["Backend - Python"]
+        F <--> B1
+    end
+
+    subgraph DB["db-tier - Internal"]
+        B2["Backend - Python"]
+        D["Database - Redis"]
+        B2 <--> D
+    end
+
+    subgraph WORK["worker-tier - Internal"]
+        W["Worker - Alpine"]
+    end
+
+    H --> F
+    B1 -.- B2
+    B2 --> V1[("app-data - RO")]
+    D --> V2[("db-data - RW")]
+    W --> V3[("worker-data - RO")]
+```
+
+The two backend nodes represent the same container connected to both networks.
+
+Only the frontend is published to the host through `127.0.0.1:8095`.
+
+The services are standalone demonstration applications. Their communication policy simulates a multi-tier application architecture.
 
 ## Technologies & Tools
 
 - Docker Engine
 - Docker Compose
 - Linux / Ubuntu 24.04
-- Windows Subsystem for Linux (WSL 2)
+- WSL 2
 - Nginx
 - Python
 - Redis
 - Alpine Linux
 - Bash
+- Netcat
+- curl / wget
+- capsh
 - Git & GitHub
 
 ## Security Assessment Methodology
 
-Each security assessment follows a structured methodology:
+Each assessment follows a structured methodology:
 
-1. Environment discovery and configuration inspection.
-2. Identification of potential security weaknesses.
-3. Practical verification and evidence collection.
-4. Security impact assessment.
+1. Environment discovery.
+2. Configuration and runtime inspection.
+3. Identification of security weaknesses.
+4. Evidence collection and security impact assessment.
 5. Implementation of appropriate mitigations.
-6. Runtime security and functionality validation.
+6. Security and application functionality testing.
 7. Documentation and version control.
 
 The original configuration is preserved to support comparison with the hardened environment.
@@ -90,12 +137,14 @@ The original configuration is preserved to support comparison with the hardened 
 | ID | Security Assessment | Status |
 |---|---|---|
 | F-001 | Container User Security | Completed |
-| F-002 | Filesystem and Volume Security | Security controls validated |
+| F-002 | Filesystem and Volume Security | Completed |
 | F-003 | Linux Capabilities and Seccomp | Completed |
-| F-004 | Network Segmentation | In Progress |
+| F-004 | Network Segmentation | Completed |
 | F-005 | CPU and Memory Resource Limits | Planned |
 | F-006 | Container Image Vulnerability Assessment | Planned |
 | F-007 | Automated Security Validation | Planned |
+
+**Current progress: 4/7 security assessments completed.**
 
 ## Security Findings
 
@@ -107,14 +156,15 @@ Implemented mitigations:
 
 - Configured non-root users for the backend and worker.
 - Migrated Nginx to an unprivileged container image.
-- Verified that Redis already executes its main process as a dedicated non-root user.
+- Verified that Redis executes its main process as a dedicated non-root user.
+- Subsequently enforced direct non-root Redis startup in F-003.
 
-| Container | Before | After |
+| Container | Before | Current |
 |---|---|---|
-| Frontend | Root master process | Non-root Nginx |
-| Backend | Root | Nobody (UID 65534) |
-| Worker | Root | Nobody (UID 65534) |
-| Database | Redis user | Redis user retained |
+| Frontend | Root master process | nginx (UID 101) |
+| Backend | Root | nobody (UID 65534) |
+| Worker | Root | nobody (UID 65534) |
+| Database | Root initialization | redis (UID 999) |
 
 [View detailed security finding F-001](reports/F-001-container-user-security.md)
 
@@ -129,28 +179,27 @@ Implemented mitigations:
 - Preserved Redis write access for persistent storage.
 - Configured temporary writable storage for Nginx using tmpfs.
 
-| Container | Root Filesystem | Volume Access |
+| Container | Root Filesystem | Storage Access |
 |---|---|---|
-| Frontend | Read-only | Temporary writable tmpfs |
-| Backend | Read-only | Read-only |
-| Database | Read-only | Read-write |
-| Worker | Read-only | Read-only |
+| Frontend | Read-only | Writable tmpfs |
+| Backend | Read-only | Read-only volume |
+| Database | Read-only | Read-write volume |
+| Worker | Read-only | Read-only volume |
 
-Practical write tests confirmed that the new filesystem restrictions are effective.
+Practical write tests confirmed that unnecessary filesystem modifications were blocked.
 
 [View detailed security finding F-002](reports/F-002-filesystem-volume-security.md)
 
 ### F-003 — Unnecessary Linux Capabilities
 
-The assessment identified unnecessary Linux capabilities
-in the bounding sets of all four containers.
+The assessment identified unnecessary capabilities in the bounding sets of all four application processes.
 
 Implemented mitigations:
 
-- Removed all Linux capabilities using `cap_drop: ALL`.
-- Preserved existing Seccomp system call filtering.
+- Removed all Linux capabilities using `cap_drop: [ALL]`.
+- Preserved existing Seccomp filtering.
 - Configured Redis to start directly as a non-root user.
-- Verified application functionality and Redis persistence.
+- Validated Redis persistence and recovery after restart.
 
 | Security Control | Before | After |
 |---|---|---|
@@ -159,10 +208,44 @@ Implemented mitigations:
 | Seccomp filtering | Enabled | Enabled |
 | Redis startup user | Root | Redis |
 
-All four containers successfully passed their respective
-security and functionality tests.
+All four containers passed their respective security and functionality tests.
 
 [View detailed security finding F-003](reports/F-003-capabilities-seccomp-security.md)
+
+### F-004 — Insufficient Network Segmentation
+
+The initial flat network allowed unnecessary direct communication between unrelated services.
+
+Implemented mitigations:
+
+- Replaced the shared network with three dedicated networks.
+- Connected the backend to the frontend and database networks.
+- Restricted database and worker external connectivity using internal networks.
+- Validated network isolation using direct-IP connectivity tests.
+
+| Connection | Before | After |
+|---|---|---|
+| Frontend to Backend | Allowed | Allowed |
+| Backend to Database | Allowed | Allowed |
+| Frontend to Database | Allowed | Blocked |
+| Worker to Backend | Allowed | Blocked |
+| Host to Frontend | Allowed | Allowed |
+
+![Network segmentation validation](screenshots/09-network-connectivity-after.png)
+
+[View detailed security finding F-004](reports/F-004-network-segmentation.md)
+
+## Current Security Controls
+
+| Security Control | Frontend | Backend | Database | Worker |
+|---|---|---|---|---|
+| Non-root startup | Yes | Yes | Yes | Yes |
+| Read-only root filesystem | Yes | Yes | Yes | Yes |
+| All capabilities dropped | Yes | Yes | Yes | Yes |
+| Seccomp filtering active | Yes | Yes | Yes | Yes |
+| Network segmentation | Yes | Yes | Yes | Yes |
+
+Application-specific storage requirements are preserved.
 
 ## Repository Structure
 
@@ -173,19 +256,26 @@ docker-security-hardening-lab/
 ├── hardening/
 │   └── compose.yaml
 ├── reports/
+│   ├── baseline-config.yaml
 │   ├── baseline-containers.txt
 │   ├── baseline-network.json
-│   ├── baseline-config.yaml
 │   ├── F-001-container-user-security.md
-│   └── F-002-filesystem-volume-security.md
-├── docs/
-├── scripts/
+│   ├── F-002-filesystem-volume-security.md
+│   ├── F-003-capabilities-seccomp-security.md
+│   └── F-004-network-segmentation.md
 ├── screenshots/
+│   ├── 01-lab-environment.png
+│   ├── 02-non-root-users.png
+│   ├── 03-readonly-filesystems.png
+│   ├── 04-filesystem-write-protection.png
+│   ├── 05-capabilities-seccomp.png
+│   ├── 06-functionality-validation.png
+│   ├── 07-network-connectivity-before.png
+│   ├── 08-network-segmentation.png
+│   └── 09-network-connectivity-after.png
 ├── .gitignore
 └── README.md
 ```
-
-The `docs`, `scripts`, and `screenshots` directories are reserved for additional project deliverables.
 
 ## Getting Started
 
@@ -215,8 +305,9 @@ docker compose -f lab/compose.yaml up -d
 docker compose -f hardening/compose.yaml up -d
 ```
 
-Both configurations use the same Compose project name.
-Deploying one configuration replaces the corresponding services from the other.
+Both configurations use the same Compose project name. Deploying one configuration may recreate services from the other.
+
+The hardened Redis deployment requires suitable ownership of its persistent data volume. Deployment with a fresh volume requires separate validation.
 
 ### Verify Running Containers
 
@@ -244,20 +335,26 @@ docker compose -f hardening/compose.yaml down
 
 ## Security Principles
 
-This project applies the following security principles:
-
 - Principle of Least Privilege
 - Defense in Depth
-- Secure Configuration Management
 - Attack Surface Reduction
+- Capability Minimization
+- Network Segmentation
+- Secure Configuration Management
 - Runtime Security
-- Evidence-Based Security Assessment
 - Infrastructure as Code
+- Evidence-Based Security Assessment
+
+## Limitations
+
+- The lab simulates application communication requirements.
+- Network segmentation is not a substitute for directional firewall rules or application-level access controls.
+- Seccomp filtering was verified at runtime, but individual system call rules were not audited.
+- Screenshots 01–06 document retrospective post-remediation verification.
+- Security controls are validated within the scope of this lab and do not constitute production security certification.
 
 ## Future Improvements
 
-- Linux capability restrictions and Seccomp analysis.
-- Container network segmentation.
 - CPU and memory resource restrictions.
 - Container image vulnerability scanning with Trivy.
 - Automated security validation using GitHub Actions.
@@ -271,7 +368,7 @@ The baseline configuration intentionally contains security weaknesses and must n
 
 ## Author
 
-Oumayma Allani
+**Oumayma Allani**
 
 Final-year Cybersecurity Engineering Student at ESPRIT.
 

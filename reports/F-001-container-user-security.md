@@ -66,10 +66,20 @@ hardening/compose.yaml.
 | Backend | nobody (65534) | HTTP response successful |
 | Database | redis (999) | Non-root process verified |
 
+### Runtime Verification
+
+The following screenshot shows the non-root execution
+of all four containers after the implementation of
+F-001 and F-003.
+
+![Non-root container users](../screenshots/02-non-root-users.png)
+
 ## Residual Risks and Limitations
 
-- Redis still permits root execution during initialization
-  and through default Docker exec sessions.
+- Redis initially required root execution during
+  initialization. This limitation was subsequently
+  addressed in [F-003](F-003-capabilities-seccomp-security.md)
+  by enforcing direct non-root startup.
 - Mounted-volume permissions require further assessment.
 - The Nginx image version changed during remediation
   and requires review during image vulnerability scanning.

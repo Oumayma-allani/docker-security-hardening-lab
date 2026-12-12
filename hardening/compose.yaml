@@ -11,7 +11,7 @@ services:
     ports:
       - "127.0.0.1:8095:8080"
     networks:
-      - lab-net
+      - front-tier
 
   backend:
     image: python:3.12-alpine
@@ -24,7 +24,8 @@ services:
     volumes:
       - app-data:/app:ro
     networks:
-      - lab-net
+      - front-tier
+      - db-tier
 
   database:
     image: redis:7-alpine
@@ -35,7 +36,7 @@ services:
     volumes:
       - db-data:/data:rw
     networks:
-      - lab-net
+      - db-tier
 
   worker:
     image: alpine:3.21
@@ -47,11 +48,19 @@ services:
     volumes:
       - worker-data:/opt/data:ro
     networks:
-      - lab-net
+      - worker-tier
 
 networks:
-  lab-net:
-    driver: bridge
+    front-tier:
+      driver: bridge
+
+    db-tier:
+      driver: bridge
+      internal: true
+
+    worker-tier:
+      driver: bridge
+      internal: true
 
 volumes:
   app-data:
