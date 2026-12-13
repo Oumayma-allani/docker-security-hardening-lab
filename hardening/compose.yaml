@@ -4,6 +4,9 @@ services:
   frontend:
     image: nginxinc/nginx-unprivileged:alpine
     read_only: true
+    cpus: 0.50
+    mem_limit: 128m
+    memswap_limit: 128m
     cap_drop:
       - ALL
     tmpfs: 
@@ -17,6 +20,9 @@ services:
     image: python:3.12-alpine
     user: "65534:65534"
     read_only: true
+    cpus: 0.50
+    mem_limit: 128m
+    memswap_limit: 128m
     cap_drop:
       - ALL
     command: python -m http.server 8000
@@ -31,6 +37,9 @@ services:
     image: redis:7-alpine
     user: "999:1000"
     read_only: true
+    cpus: 0.50
+    mem_limit: 128m
+    memswap_limit: 128m
     cap_drop:
       - ALL    
     volumes:
@@ -42,6 +51,9 @@ services:
     image: alpine:3.21
     user: "65534:65534"
     read_only: true
+    cpus: 0.25
+    mem_limit: 64m
+    memswap_limit: 64m
     cap_drop:
       - ALL
     command: sleep infinity

@@ -140,11 +140,11 @@ The original configuration is preserved to support comparison with the hardened 
 | F-002 | Filesystem and Volume Security | Completed |
 | F-003 | Linux Capabilities and Seccomp | Completed |
 | F-004 | Network Segmentation | Completed |
-| F-005 | CPU and Memory Resource Limits | Planned |
+| F-005 | CPU and Memory Resource Limits | Completed |
 | F-006 | Container Image Vulnerability Assessment | Planned |
 | F-007 | Automated Security Validation | Planned |
 
-**Current progress: 4/7 security assessments completed.**
+**Current progress: 5/7 security assessments completed.**
 
 ## Security Findings
 
@@ -157,7 +157,14 @@ Implemented mitigations:
 - Configured non-root users for the backend and worker.
 - Migrated Nginx to an unprivileged container image.
 - Verified that Redis executes its main process as a dedicated non-root user.
-- Subsequently enforced direct non-root Redis startup in F-003.
+- Subsequently enforc### F-005 — Missing Container Resource Limits
+
+Implemented CPU, memory and swap restrictions for all
+four containers to reduce resource exhaustion risks.
+
+All services remained operational after remediation.
+
+[View detailed security finding F-005](reports/F-005-resource-limits.md)ed direct non-root Redis startup in F-003.
 
 | Container | Before | Current |
 |---|---|---|
@@ -235,6 +242,15 @@ Implemented mitigations:
 
 [View detailed security finding F-004](reports/F-004-network-segmentation.md)
 
+### F-005 — Missing Container Resource Limits
+
+Implemented CPU, memory and swap restrictions for all
+four containers to reduce resource exhaustion risks.
+
+All services remained operational after remediation.
+
+[View detailed security finding F-005](reports/F-005-resource-limits.md)
+
 ## Current Security Controls
 
 | Security Control | Frontend | Backend | Database | Worker |
@@ -244,6 +260,7 @@ Implemented mitigations:
 | All capabilities dropped | Yes | Yes | Yes | Yes |
 | Seccomp filtering active | Yes | Yes | Yes | Yes |
 | Network segmentation | Yes | Yes | Yes | Yes |
+| CPU and memory limits | Yes | Yes | Yes | Yes |
 
 Application-specific storage requirements are preserved.
 
@@ -262,7 +279,8 @@ docker-security-hardening-lab/
 │   ├── F-001-container-user-security.md
 │   ├── F-002-filesystem-volume-security.md
 │   ├── F-003-capabilities-seccomp-security.md
-│   └── F-004-network-segmentation.md
+│   ├── F-004-network-segmentation.md
+│   └── F-005-resource-limits.md
 ├── screenshots/
 │   ├── 01-lab-environment.png
 │   ├── 02-non-root-users.png
@@ -272,7 +290,8 @@ docker-security-hardening-lab/
 │   ├── 06-functionality-validation.png
 │   ├── 07-network-connectivity-before.png
 │   ├── 08-network-segmentation.png
-│   └── 09-network-connectivity-after.png
+│   ├── 09-network-connectivity-after.png
+│   └── 10-resource-limits-validation.png
 ├── .gitignore
 └── README.md
 ```
@@ -355,11 +374,9 @@ docker compose -f hardening/compose.yaml down
 
 ## Future Improvements
 
-- CPU and memory resource restrictions.
 - Container image vulnerability scanning with Trivy.
 - Automated security validation using GitHub Actions.
 - Privileged container and Docker daemon security assessment in an isolated virtual machine.
-
 ## Disclaimer
 
 This project is intended exclusively for educational purposes and authorized security testing.
