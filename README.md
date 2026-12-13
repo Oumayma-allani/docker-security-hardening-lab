@@ -4,8 +4,8 @@
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
 ![Security](https://img.shields.io/badge/Container_Security-009688?style=for-the-badge)
 ![DevSecOps](https://img.shields.io/badge/DevSecOps-512BD4?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In_Progress-orange?style=for-the-badge)
-
+![Status](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge)
+[![Docker Security Validation](https://github.com/Oumayma-allani/docker-security-hardening-lab/actions/workflows/security-validation.yml/badge.svg)](https://github.com/Oumayma-allani/docker-security-hardening-lab/actions/workflows/security-validation.yml)
 ## Overview
 
 This project demonstrates a hands-on security assessment and hardening of a containerized environment using Docker and Docker Compose.
@@ -118,6 +118,7 @@ The services are standalone demonstration applications. Their communication poli
 - capsh
 - Git & GitHub
 - Trivy
+- GitHub Actions
 
 ## Security Assessment Methodology
 
@@ -143,9 +144,9 @@ The original configuration is preserved to support comparison with the hardened 
 | F-004 | Network Segmentation | Completed |
 | F-005 | CPU and Memory Resource Limits | Completed |
 | F-006 | Container Image Vulnerability Assessment | Completed |
-| F-007 | Automated Security Validation | Planned |
+| F-007 | Automated Security Validation | Completed |
 
-**Current progress: 6/7 security assessments completed.**
+**Current progress: 7/7 security assessments completed.**
 
 ## Security Findings
 
@@ -271,6 +272,27 @@ The assessment focused on HIGH and CRITICAL vulnerabilities.
 
 [View detailed security finding F-006](reports/F-006-image-vulnerability-assessment.md)
 
+### F-007 — Automated Security Validation
+
+Implemented an automated DevSecOps workflow using
+Bash and GitHub Actions to detect security regressions.
+
+The pipeline performs:
+
+- Docker Compose configuration validation.
+- Patched container image builds.
+- Trivy vulnerability scanning with security gates.
+- Hardened environment deployment.
+- Automated runtime security validation.
+- Application functionality testing.
+- Environment cleanup.
+
+All local and GitHub Actions validation checks passed.
+
+![GitHub Actions security validation](screenshots/12-github-actions-security-validation.png)
+
+[View detailed security assessment F-007](reports/F-007-automated-security-validation.md)
+
 ## Current Security Controls
 
 | Security Control | Frontend | Backend | Database | Worker |
@@ -282,6 +304,7 @@ The assessment focused on HIGH and CRITICAL vulnerabilities.
 | Network segmentation | Yes | Yes | Yes | Yes |
 | CPU and memory limits | Yes | Yes | Yes | Yes |
 | Image vulnerability scanning | Yes | Yes | Yes | Yes |
+| Automated security validation | Yes | Yes | Yes | Yes |
 
 Application-specific storage requirements are preserved.
 
@@ -289,6 +312,11 @@ Application-specific storage requirements are preserved.
 
 ```text
 docker-security-hardening-lab/
+├── .github/
+│   └── workflows/
+│       └── security-validation.yml
+├── scripts/
+│   └── validate-security.sh
 ├── lab/
 │   └── compose.yaml
 ├── hardening/
@@ -307,7 +335,8 @@ docker-security-hardening-lab/
 │   ├── F-003-capabilities-seccomp-security.md
 │   ├── F-004-network-segmentation.md
 │   ├── F-005-resource-limits.md
-│   └── F-006-image-vulnerability-assessment.md
+│   ├── F-006-image-vulnerability-assessment.md
+│   └── F-007-automated-security-validation.md
 ├── screenshots/
 │   ├── 01-lab-environment.png
 │   ├── 02-non-root-users.png
@@ -319,7 +348,8 @@ docker-security-hardening-lab/
 │   ├── 08-network-segmentation.png
 │   ├── 09-network-connectivity-after.png
 │   ├── 10-resource-limits-validation.png
-│   └── 11-trivy-vulnerability-validation.png
+│   ├── 11-trivy-vulnerability-validation.png
+│   └── 12-github-actions-security-validation.png
 ├── .gitignore
 └── README.md
 ```
@@ -354,7 +384,7 @@ docker compose -f hardening/compose.yaml up -d --build
 
 Both configurations use the same Compose project name. Deploying one configuration may recreate services from the other.
 
-The hardened Redis deployment requires suitable ownership of its persistent data volume. Deployment with a fresh volume requires separate validation.
+The hardened Redis deployment requires suitable ownership of its persistent data volume. Deployment with a fresh volume was successfully validated through GitHub Actions.
 
 ### Verify Running Containers
 
@@ -373,6 +403,17 @@ curl -I http://127.0.0.1:8095
 ```bash
 diff -u lab/compose.yaml hardening/compose.yaml
 ```
+
+### Run Automated Security Validation
+
+With the hardened environment running, execute:
+
+```bash
+bash scripts/validate-security.sh
+```
+
+The same runtime security checks are executed automatically
+through GitHub Actions, alongside image builds and Trivy scans.
 
 ### Stop the Lab
 
@@ -402,9 +443,37 @@ docker compose -f hardening/compose.yaml down
 
 ## Future Improvements
 
-- Automated security validation using GitHub Actions.
-- Continuous container image vulnerability monitoring.
-- Privileged container and Docker daemon security assessment in an isolated virtual machine.
+- Scheduled container image vulnerability scanning.
+- Automated security regression testing with intentional
+  misconfigurations.
+- Privileged container and Docker daemon security
+  assessment in an isolated virtual machine.
+
+## Final Project Results
+
+All seven security assessments were successfully completed.
+
+| Metric | Result |
+|---|---|
+| Security assessments completed | 7/7 |
+| Hardened containers | 4/4 |
+| Initial HIGH vulnerability findings | 62 |
+| Initial CRITICAL vulnerability findings | 1 |
+| Post-remediation HIGH findings | 0 |
+| Post-remediation CRITICAL findings | 0 |
+| Reduction in detected HIGH and CRITICAL findings | 100% |
+| Local security validation | PASS |
+| GitHub Actions security validation | PASS |
+| Evidence screenshots | 12 |
+| Project cost | 0 EUR |
+
+The project demonstrates an end-to-end container security
+assessment methodology, combining runtime hardening,
+vulnerability management and automated DevSecOps validation.
+
+Vulnerability results reflect the assessment date and
+selected severity scope, rather than a guarantee that
+the images contain no vulnerabilities.
 
 ## Disclaimer
 
