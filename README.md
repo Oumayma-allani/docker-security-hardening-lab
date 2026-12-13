@@ -117,6 +117,7 @@ The services are standalone demonstration applications. Their communication poli
 - curl / wget
 - capsh
 - Git & GitHub
+- Trivy
 
 ## Security Assessment Methodology
 
@@ -141,10 +142,10 @@ The original configuration is preserved to support comparison with the hardened 
 | F-003 | Linux Capabilities and Seccomp | Completed |
 | F-004 | Network Segmentation | Completed |
 | F-005 | CPU and Memory Resource Limits | Completed |
-| F-006 | Container Image Vulnerability Assessment | Planned |
+| F-006 | Container Image Vulnerability Assessment | Completed |
 | F-007 | Automated Security Validation | Planned |
 
-**Current progress: 5/7 security assessments completed.**
+**Current progress: 6/7 security assessments completed.**
 
 ## Security Findings
 
@@ -244,6 +245,32 @@ All services remained operational after remediation.
 
 [View detailed security finding F-005](reports/F-005-resource-limits.md)
 
+### F-006 — Container Image Vulnerabilities
+
+Trivy identified 62 HIGH and 1 CRITICAL vulnerability
+findings across the original container images.
+
+Implemented mitigations:
+
+- Built custom patched images using Dockerfiles.
+- Upgraded vulnerable Alpine packages.
+- Migrated the worker to a supported Alpine branch.
+- Preserved non-root execution.
+
+| Container | Before | After |
+|---|---|---|
+| Frontend | 27 | 0 |
+| Backend | 26 | 0 |
+| Database | 7 | 0 |
+| Worker | 3 | 0 |
+| Total | 63 | 0 |
+
+The assessment focused on HIGH and CRITICAL vulnerabilities.
+
+![Trivy vulnerability validation](screenshots/11-trivy-vulnerability-validation.png)
+
+[View detailed security finding F-006](reports/F-006-image-vulnerability-assessment.md)
+
 ## Current Security Controls
 
 | Security Control | Frontend | Backend | Database | Worker |
@@ -254,6 +281,7 @@ All services remained operational after remediation.
 | Seccomp filtering active | Yes | Yes | Yes | Yes |
 | Network segmentation | Yes | Yes | Yes | Yes |
 | CPU and memory limits | Yes | Yes | Yes | Yes |
+| Image vulnerability scanning | Yes | Yes | Yes | Yes |
 
 Application-specific storage requirements are preserved.
 
@@ -264,7 +292,12 @@ docker-security-hardening-lab/
 ├── lab/
 │   └── compose.yaml
 ├── hardening/
-│   └── compose.yaml
+│   ├── compose.yaml
+│   └── images/
+│       ├── frontend.Dockerfile
+│       ├── backend.Dockerfile
+│       ├── database.Dockerfile
+│       └── worker.Dockerfile
 ├── reports/
 │   ├── baseline-config.yaml
 │   ├── baseline-containers.txt
@@ -273,7 +306,8 @@ docker-security-hardening-lab/
 │   ├── F-002-filesystem-volume-security.md
 │   ├── F-003-capabilities-seccomp-security.md
 │   ├── F-004-network-segmentation.md
-│   └── F-005-resource-limits.md
+│   ├── F-005-resource-limits.md
+│   └── F-006-image-vulnerability-assessment.md
 ├── screenshots/
 │   ├── 01-lab-environment.png
 │   ├── 02-non-root-users.png
@@ -284,7 +318,8 @@ docker-security-hardening-lab/
 │   ├── 07-network-connectivity-before.png
 │   ├── 08-network-segmentation.png
 │   ├── 09-network-connectivity-after.png
-│   └── 10-resource-limits-validation.png
+│   ├── 10-resource-limits-validation.png
+│   └── 11-trivy-vulnerability-validation.png
 ├── .gitignore
 └── README.md
 ```
@@ -314,7 +349,7 @@ docker compose -f lab/compose.yaml up -d
 ### Deploy the Hardened Environment
 
 ```bash
-docker compose -f hardening/compose.yaml up -d
+docker compose -f hardening/compose.yaml up -d --build
 ```
 
 Both configurations use the same Compose project name. Deploying one configuration may recreate services from the other.
@@ -367,9 +402,10 @@ docker compose -f hardening/compose.yaml down
 
 ## Future Improvements
 
-- Container image vulnerability scanning with Trivy.
 - Automated security validation using GitHub Actions.
+- Continuous container image vulnerability monitoring.
 - Privileged container and Docker daemon security assessment in an isolated virtual machine.
+
 ## Disclaimer
 
 This project is intended exclusively for educational purposes and authorized security testing.

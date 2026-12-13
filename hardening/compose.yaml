@@ -2,7 +2,10 @@ name: docker-hardening-lab
 
 services:
   frontend:
-    image: nginxinc/nginx-unprivileged:alpine
+    image: hardening-lab-frontend:patched
+    build:
+      context: ./images
+      dockerfile: frontend.Dockerfile
     read_only: true
     cpus: 0.50
     mem_limit: 128m
@@ -17,7 +20,10 @@ services:
       - front-tier
 
   backend:
-    image: python:3.12-alpine
+    image: hardening-lab-backend:patched
+    build:
+      context: ./images
+      dockerfile: backend.Dockerfile
     user: "65534:65534"
     read_only: true
     cpus: 0.50
@@ -34,7 +40,10 @@ services:
       - db-tier
 
   database:
-    image: redis:7-alpine
+    image: hardening-lab-database:patched
+    build:
+      context: ./images
+      dockerfile: database.Dockerfile
     user: "999:1000"
     read_only: true
     cpus: 0.50
@@ -48,7 +57,10 @@ services:
       - db-tier
 
   worker:
-    image: alpine:3.21
+    image: hardening-lab-worker:patched
+    build:
+      context: ./images
+      dockerfile: worker.Dockerfile
     user: "65534:65534"
     read_only: true
     cpus: 0.25
