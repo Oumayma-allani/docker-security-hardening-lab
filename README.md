@@ -157,14 +157,7 @@ Implemented mitigations:
 - Configured non-root users for the backend and worker.
 - Migrated Nginx to an unprivileged container image.
 - Verified that Redis executes its main process as a dedicated non-root user.
-- Subsequently enforc### F-005 — Missing Container Resource Limits
-
-Implemented CPU, memory and swap restrictions for all
-four containers to reduce resource exhaustion risks.
-
-All services remained operational after remediation.
-
-[View detailed security finding F-005](reports/F-005-resource-limits.md)ed direct non-root Redis startup in F-003.
+- Subsequently enforced direct non-root Redis startup in F-003.
 
 | Container | Before | Current |
 |---|---|---|
